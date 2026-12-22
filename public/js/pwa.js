@@ -33,6 +33,19 @@ const PWA = {
 
         if (PWA.isOnline) {
             PWA.syncQueue();
+            PWA.sendHeartbeat();
+        }
+    },
+
+    // Ping the server once per day from this browser to keep the database active
+    sendHeartbeat: async () => {
+        const today = new Date().toISOString().slice(0, 10);
+        try {
+            if (localStorage.getItem('lastHeartbeatDate') === today) return;
+            const res = await fetch('/api/heartbeat');
+            if (res.ok) localStorage.setItem('lastHeartbeatDate', today);
+        } catch (err) {
+            // Offline or blocked — ignore; scheduled job will still keep the DB active
         }
     },
     

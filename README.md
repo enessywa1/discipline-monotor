@@ -92,6 +92,13 @@ Deployment configs are included for **Vercel** (`vercel.json`), **Render** (`ren
 
 Required production environment variables: `DATABASE_URL`, `SESSION_SECRET`, `NODE_ENV=production`, plus Supabase and VAPID keys for Auth/Web Push. Run the Postgres setup script (or `database/migration.sql`) once against your Supabase database before first login.
 
+### Keeping Supabase Active
+Supabase free-tier projects pause after 7 days with no database activity. The app includes a keep-alive system that writes to the `app_heartbeat` table (tracking total hits and active weeks):
+- `.github/workflows/keep-alive.yml` runs **every 2 days**, even when nobody visits the site. Add `DATABASE_URL` as a repository secret (**Settings → Secrets and variables → Actions**) for a direct database ping; otherwise it falls back to calling `https://mydisciplinerecords.vercel.app/api/heartbeat`.
+- `server.js` pings the database on startup and every 12 hours while the server runs.
+- `public/js/pwa.js` pings `/api/heartbeat` once per day per browser.
+- Run `node scripts/heartbeat.js` manually at any time to test or force a heartbeat.
+
 ## 📂 Project Structure
 
 - `/public`: Frontend assets (HTML, CSS, JS, Images, service worker, manifest, local Boxicons).

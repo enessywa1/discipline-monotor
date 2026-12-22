@@ -161,7 +161,18 @@ async function setupDatabase() {
         await db.run(`CREATE INDEX IF NOT EXISTS idx_session_expire ON session(expire)`);
         console.log("✅ Session table created");
 
-        // 12. Web Push Subscriptions
+        // 12. Keep-Alive Heartbeat
+        await db.run(`CREATE TABLE IF NOT EXISTS app_heartbeat (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            hit_count INTEGER NOT NULL DEFAULT 0,
+            week_count INTEGER NOT NULL DEFAULT 0,
+            last_week TEXT,
+            last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )`);
+        console.log("✅ Heartbeat table created");
+
+        // 13. Web Push Subscriptions
         await db.run(`CREATE TABLE IF NOT EXISTS push_subscriptions (
             id ${autoInc},
             user_id INTEGER NOT NULL,

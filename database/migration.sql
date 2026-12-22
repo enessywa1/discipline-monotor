@@ -167,7 +167,17 @@ CREATE TABLE IF NOT EXISTS settings (
     value TEXT
 );
 
--- 16. Web Push Subscriptions
+-- 16. Keep-Alive Heartbeat (prevents Supabase free-tier inactivity pauses)
+CREATE TABLE IF NOT EXISTS app_heartbeat (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    hit_count INTEGER NOT NULL DEFAULT 0,
+    week_count INTEGER NOT NULL DEFAULT 0,
+    last_week TEXT,
+    last_seen TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 17. Web Push Subscriptions
 CREATE TABLE IF NOT EXISTS push_subscriptions (
     id SERIAL PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),

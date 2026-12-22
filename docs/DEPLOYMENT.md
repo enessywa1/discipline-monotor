@@ -59,6 +59,15 @@ CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT
 );
+
+CREATE TABLE IF NOT EXISTS app_heartbeat (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    hit_count INTEGER NOT NULL DEFAULT 0,
+    week_count INTEGER NOT NULL DEFAULT 0,
+    last_week TEXT,
+    last_seen TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
 ```
 
 Alternatively, run `node database/maintenance/setup-postgres.js` locally with `DATABASE_URL` pointed at Supabase to create all tables and seed default users.
@@ -130,6 +139,17 @@ Railway will automatically deploy your application.
 | `PORT` | No | Port to run on (auto-set by Render/Railway) | `3000` |
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` | No | Supabase Auth integration | From Project Settings → API |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | No | Web Push notifications (generate with `npx web-push generate-vapid-keys`) | — |
+
+## Keeping Supabase From Pausing (Free Tier)
+
+Free Supabase projects are paused after 7 days of inactivity. This repo includes an automatic keep-alive that updates the `app_heartbeat` counter table:
+
+- **GitHub Actions** (`.github/workflows/keep-alive.yml`) runs every 2 days via cron. For a direct database ping, add `DATABASE_URL` under **GitHub repo → Settings → Secrets and variables → Actions → New repository secret**. Without that secret, the workflow calls `https://mydisciplinerecords.vercel.app/api/heartbeat` instead.
+- **Server**: `server.js` writes a heartbeat at startup and every 12 hours while running.
+- **Browser**: `public/js/pwa.js` calls `/api/heartbeat` once per day per device.
+- **Manual test**: `node scripts/heartbeat.js` prints `hits` and `active_weeks`.
+
+Note: GitHub may disable scheduled workflows after 60 days with no repository activity — check **Actions → Keep Supabase Database Active** occasionally and re-enable if needed.
 
 ## Local Development
 

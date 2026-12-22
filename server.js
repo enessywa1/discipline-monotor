@@ -10,6 +10,7 @@ const helmet = require('helmet');
 const session = require('express-session');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
+const { recordHeartbeat } = require('./services/heartbeat');
 
 const http = require('http');
 const socketIo = require('socket.io');
@@ -185,6 +186,36 @@ const registrationLimiter = rateLimit({
     max: 5,
     message: { error: "Too many registration attempts, please try again later" }
 });
+
+// Keep-Alive Heartbeat: any ping (cron, browser, monitoring) keeps Supabase active
+const heartbeatLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 10,
+    message: { error: "Too many heartbeat requests" }
+});
+
+app.get('/api/heartbeat', heartbeatLimiter, async (req, res) => {
+    try {
+        const result = await recordHeartbeat(db, db.isPostgres);
+        res.json({ success: true, ...result });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Periodic heartbeat while this server process is running (keeps DB active even with no visitors)
+if (require.main === module) {
+    recordHeartbeat(db, db.isPostgres)
+        .then((r) => console.log(`💓 Database heartbeat ready (hits=${r.hit_count}, weeks=${r.week_count})`))
+        .catch((err) => console.warn('⚠️ Initial heartbeat failed:', err.message));
+
+    const heartbeatTimer = setInterval(() => {
+        recordHeartbeat(db, db.isPostgres).catch((err) => {
+            console.warn('⚠️ Periodic heartbeat failed:', err.message);
+        });
+    }, 12 * 60 * 60 * 1000); // every 12 hours
+    heartbeatTimer.unref();
+}
 
 // Database Connection
 // Already imported at top

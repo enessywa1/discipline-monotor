@@ -140,6 +140,15 @@ db.serialize(() => {
         value TEXT
     )`);
 
+    db.run(`CREATE TABLE IF NOT EXISTS app_heartbeat (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        hit_count INTEGER NOT NULL DEFAULT 0,
+        week_count INTEGER NOT NULL DEFAULT 0,
+        last_week TEXT,
+        last_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+
     db.run(`CREATE TABLE IF NOT EXISTS session (
         sid VARCHAR NOT NULL PRIMARY KEY,
         sess TEXT NOT NULL,
