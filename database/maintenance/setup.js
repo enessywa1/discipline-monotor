@@ -135,6 +135,18 @@ db.serialize(() => {
         FOREIGN KEY (user_id) REFERENCES users(id)
     )`);
 
+    db.run(`CREATE TABLE IF NOT EXISTS settings (
+        key TEXT PRIMARY KEY,
+        value TEXT
+    )`);
+
+    db.run(`CREATE TABLE IF NOT EXISTS session (
+        sid VARCHAR NOT NULL PRIMARY KEY,
+        sess TEXT NOT NULL,
+        expire TIMESTAMP NOT NULL
+    )`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_session_expire ON session(expire)`);
+
     // Performance Indexes
     db.run(`CREATE INDEX IF NOT EXISTS idx_students_name ON students(name)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_discipline_reports_name ON discipline_reports(student_name)`);

@@ -151,6 +151,28 @@ async function setupDatabase() {
         )`);
         console.log("✅ Settings table created");
 
+        // 11. Express Session Store (connect-pg-simple)
+        const sessJsonType = isPostgres ? 'JSON NOT NULL' : 'TEXT NOT NULL';
+        await db.run(`CREATE TABLE IF NOT EXISTS session (
+            sid VARCHAR NOT NULL PRIMARY KEY,
+            sess ${sessJsonType},
+            expire TIMESTAMP(6) NOT NULL
+        )`);
+        await db.run(`CREATE INDEX IF NOT EXISTS idx_session_expire ON session(expire)`);
+        console.log("✅ Session table created");
+
+        // 12. Web Push Subscriptions
+        await db.run(`CREATE TABLE IF NOT EXISTS push_subscriptions (
+            id ${autoInc},
+            user_id INTEGER NOT NULL,
+            endpoint TEXT NOT NULL UNIQUE,
+            p256dh TEXT NOT NULL,
+            auth TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )`);
+        console.log("✅ Push subscriptions table created");
+
         console.log("✅ Indexes created");
 
         // Seed Data Check

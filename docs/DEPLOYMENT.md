@@ -33,23 +33,35 @@ node database/setup.js
 
 Run this SQL in your Supabase SQL Editor to create the initial admin user:
 
+For the complete schema, run `database/migration.sql` in the Supabase SQL Editor. The minimum tables required for login are:
+
 ```sql
--- Create users table
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL,
     full_name TEXT NOT NULL,
-    phone TEXT,
     allocation TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    phone_number TEXT,
+    supabase_id UUID,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- Insert admin user (password: admin123)
-INSERT INTO users (username, password_hash, role, full_name)
-VALUES ('admin', '$2b$10$o0uiDXj7l1X2m1I0OGSqcOr2wvzy8KPSkqyUZEDAYmYWKPxRG1pHa', 'Director', 'System Admin');
+CREATE TABLE IF NOT EXISTS session (
+    sid VARCHAR NOT NULL PRIMARY KEY,
+    sess JSON NOT NULL,
+    expire TIMESTAMP(6) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_session_expire ON session(expire);
+
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT
+);
 ```
+
+Alternatively, run `node database/maintenance/setup-postgres.js` locally with `DATABASE_URL` pointed at Supabase to create all tables and seed default users.
 
 ## Step 3: Deploy to Render
 
@@ -116,6 +128,8 @@ Railway will automatically deploy your application.
 | `SESSION_SECRET` | Yes | Secret key for session encryption | `a_very_secure_random_string` |
 | `NODE_ENV` | No | Environment mode | `production` or `development` |
 | `PORT` | No | Port to run on (auto-set by Render/Railway) | `3000` |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` | No | Supabase Auth integration | From Project Settings → API |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | No | Web Push notifications (generate with `npx web-push generate-vapid-keys`) | — |
 
 ## Local Development
 

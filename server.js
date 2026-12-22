@@ -159,7 +159,7 @@ if (db.isPostgres) {
     const pgStore = new PgSession({
         pool: db, // Use the existing pool from supabase.js
         tableName: 'session',
-        createTableIfMissing: false, // 🔥 Removed to save critical DB check time on Vercel cold starts (table exists)
+        createTableIfMissing: true, // Ensure the session store exists on fresh Postgres deployments
         errorLog: console.error
     });
     
@@ -200,6 +200,7 @@ const detentionsRoutes = require('./routes/detentions');
 const suspensionsRoutes = require('./routes/suspensions');
 const studentsRoutes = require('./routes/students');
 const pushRoutes = require('./routes/push');
+const settingsRoutes = require('./routes/settings');
 
 // Mount Routes
 app.use('/api/tasks', tasksRoutes);
@@ -212,6 +213,7 @@ app.use('/api/detentions', detentionsRoutes);
 app.use('/api/suspensions', suspensionsRoutes);
 app.use('/api/students', studentsRoutes);
 app.use('/api/push', pushRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Diagnostic Route
 app.get('/api/debug', async (req, res) => {

@@ -48,16 +48,16 @@ This system serves as a digital hub for the Discipline Department, replacing man
 
 ## 💻 Technical Stack
 
-- **Backend**: Node.js with Express.
-- **Database**: SQLite3 (Single-file database for easy deployment and portability).
+- **Backend**: Node.js with Express and Socket.IO.
+- **Database**: Supabase PostgreSQL in production (`DATABASE_URL` set), with SQLite3 as an automatic local fallback.
 - **Frontend**: Vanilla JavaScript (ES6+), Semantic HTML5, and Modern CSS Variables.
-- **Icons**: Boxicons (Locally hosted for **Offline Support**).
+- **Icons**: Boxicons (locally hosted for **Offline Support**).
+- **PWA & Notifications**: Service worker offline precache, installable manifest icons, and Web Push (VAPID).
 - **Styles**: Custom premium dark green theme with "glassmorphism" and "capsule" UI elements.
-- **Performance**: 
-    - **SQLite WAL Mode**: Optimized for high concurrency (20+ users).
+- **Performance**:
     - **Gzip Compression**: Reduced network latency and fast page loads.
     - **Database Indexing**: Search and reporting queries optimized for scale.
-    - **Persistent Sessions**: Reliable login management using a database-backed session store.
+    - **Persistent Sessions**: Database-backed session store (`session` table in Postgres via `connect-pg-simple`).
 
 ## ⚙️ How to Run Locally
 
@@ -65,22 +65,41 @@ This system serves as a digital hub for the Discipline Department, replacing man
    ```bash
    npm install
    ```
-2. **Setup Database**:
+2. **Configure Environment** (optional — without `DATABASE_URL` the app uses local SQLite):
    ```bash
-   node database/setup.js
+   cp .env.example .env
    ```
-3. **Start the Server**:
+   Generate Web Push keys with `npx web-push generate-vapid-keys` and set `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`.
+3. **Setup Database**:
+   ```bash
+   # SQLite (local)
+   node database/maintenance/setup.js
+
+   # Or Supabase PostgreSQL (production)
+   node database/maintenance/setup-postgres.js
+   # To only ensure the session store table exists:
+   node database/create_session_table.js
+   ```
+4. **Start the Server**:
    ```bash
    npm start
    ```
-4. **Access**: Open `http://localhost:3000` in your browser.
+5. **Access**: Open `http://localhost:3000` in your browser.
+
+## 🚀 Deployment
+
+Deployment configs are included for **Vercel** (`vercel.json`), **Render** (`render.yaml`), and **Railway / generic Node hosts** (`Procfile`). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full walkthrough.
+
+Required production environment variables: `DATABASE_URL`, `SESSION_SECRET`, `NODE_ENV=production`, plus Supabase and VAPID keys for Auth/Web Push. Run the Postgres setup script (or `database/migration.sql`) once against your Supabase database before first login.
 
 ## 📂 Project Structure
 
-- `/public`: Frontend assets (HTML, CSS, JS, Images).
+- `/public`: Frontend assets (HTML, CSS, JS, Images, service worker, manifest, local Boxicons).
 - `/routes`: Server-side API logic.
-- `/database`: SQLite schema and connection logic.
-- `/vendor`: Localized libraries (Boxicons) for offline reliability.
+- `/database`: SQLite/Postgres connection, schema (`migration.sql`), migrations, seeds, and maintenance scripts.
+- `/services`: Background services (notifications/push).
+- `/utils`: Shared utilities.
+- `/docs`: Documentation, changelog, and deployment guide.
 
 ---
 **Developed for the Discipline Department.**

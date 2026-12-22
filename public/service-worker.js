@@ -1,16 +1,27 @@
-const CACHE_NAME = 'discipline-pwa-v3';
+const CACHE_NAME = 'discipline-pwa-v4';
 
 const STATIC_ASSETS = [
     '/',
     '/index.html',
     '/dashboard.html',
+    '/manifest.json',
     '/css/style.css',
+    '/css/dashboard-premium.css',
     '/css/sidebar.css',
     '/css/recent_submissions.css',
     '/css/loader.css',
     '/css/about.css',
+    '/css/students.css',
+    '/vendor/boxicons/css/boxicons.min.css',
+    '/vendor/boxicons/fonts/boxicons.woff2',
+    '/vendor/boxicons/fonts/boxicons.woff',
+    '/vendor/boxicons/fonts/boxicons.ttf',
+    '/vendor/boxicons/fonts/boxicons.svg',
     '/img/app-icon.png',
+    '/img/icon-192.png',
+    '/img/icon-512.png',
     '/img/logo.png',
+    '/img/default-avatar.png',
     '/js/app.js',
     '/js/auth.js',
     '/js/dashboard.js',
@@ -27,8 +38,14 @@ const STATIC_ASSETS = [
     '/js/recent_submissions.js',
     '/js/about.js',
     '/js/loader.js',
+    '/js/notifications.js',
     '/js/pwa.js',
-    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'
+    '/js/students.js',
+    '/js/tracking.js',
+    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+    'https://cdn.socket.io/4.7.2/socket.io.min.js',
+    'https://cdn.jsdelivr.net/npm/chart.js',
+    'https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js'
 ];
 
 self.addEventListener('install', (e) => {

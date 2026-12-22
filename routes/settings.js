@@ -34,16 +34,14 @@ router.put('/:key', (req, res) => {
         return res.status(403).json({ error: 'Unauthorized: Discipline Master role required' });
     }
 
-    db.run('INSERT INTO settings (key, value) ON CONFLICT(key) DO UPDATE SET value = ?', [value, value], function(err) {
-        // Fallback for SQLite which doesn't support ON CONFLICT in some versions or differs in syntax
-        if (err) {
-            db.run('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [key, value], function(err2) {
-                if (err2) return res.status(500).json({ error: err2.message });
-                res.json({ success: true });
-            });
-        } else {
-            res.json({ success: true });
-        }
+    // Explicit RETURNING avoids supabase.js appending "RETURNING id" to Postgres INSERTs
+    const upsertSql = db.isPostgres
+        ? 'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value RETURNING key'
+        : 'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)';
+
+    db.run(upsertSql, [key, value], function(err) {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ success: true, [key]: value });
     });
 });
 
