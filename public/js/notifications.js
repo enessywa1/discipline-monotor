@@ -49,6 +49,10 @@ const Notifications = {
 
         try {
             const res = await fetch(`/api/notifications?user_id=${user.id}&role=${user.role}`);
+            const contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error(`Notifications API returned non-JSON (${res.status})`);
+            }
             const data = await res.json();
 
             if (res.ok && data.success) {

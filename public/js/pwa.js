@@ -165,6 +165,10 @@ const PWA = {
         try {
             // 1. Fetch the public key from the server (instead of hardcoding)
             const keyRes = await fetch('/api/push/key');
+            const contentType = keyRes.headers.get('content-type') || '';
+            if (!keyRes.ok || !contentType.includes('application/json')) {
+                throw new Error(`Push key unavailable (${keyRes.status})`);
+            }
             const { publicKey } = await keyRes.json();
             
             if (!publicKey) throw new Error("Public key not found");

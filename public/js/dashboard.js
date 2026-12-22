@@ -195,7 +195,10 @@ const Dashboard = {
     loadActiveStaff: async () => {
         try {
             const res = await fetch('/api/users/log/activity');
-            if (!res.ok) throw new Error('API request failed');
+            const contentType = res.headers.get('content-type') || '';
+            if (!res.ok || !contentType.includes('application/json')) {
+                throw new Error(`Activity API unavailable (${res.status})`);
+            }
 
             const data = await res.json();
             const el = document.getElementById('statActive');
